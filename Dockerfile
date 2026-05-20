@@ -28,7 +28,7 @@ RUN curl -1sLf 'https://artifacts-cli.infisical.com/setup.deb.sh' | bash && \
     rm -rf /var/lib/apt/lists/*
 
 # Install uv + supervisor system-wide
-RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12 --break-system-packages && \
+RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12 - --break-system-packages && \
     pip install --break-system-packages --no-cache-dir --quiet uv supervisor
 ENV UV_LINK_MODE=copy
 
