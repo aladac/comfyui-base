@@ -51,10 +51,11 @@ WORKDIR /opt/comfyui-src
 RUN python3.12 -m venv .venv
 
 # Comment out torch* in upstream requirements.txt — we install nightly directly
-RUN sed -i -E 's/^(torch|torchvision|torchaudio|torchsde)/#\1/' requirements.txt
+RUN sed -i -E 's/^(torch$|torchvision$|torchaudio$)/#\1/' requirements.txt
 
 # Install PyTorch nightly cu130 and requirements
 RUN uv pip install --python .venv --no-cache --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/cu130 && \
+    uv pip install --python .venv --no-cache nvidia-ml-py && \
     uv pip install --python .venv --no-cache -r requirements.txt && \
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-Manager/requirements.txt || true && \
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-Crystools/requirements.txt || true && \
