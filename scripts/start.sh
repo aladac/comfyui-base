@@ -165,7 +165,9 @@ setup_workspace() {
     seed_tensors_config /root/.config/tensors/config.toml root
     seed_tensors_config /workspace/madcat/.config/tensors/config.toml madcat
 
-    [ ! -f "$ARGS_FILE" ] && echo "# Add custom ComfyUI args here (one per line)" > "$ARGS_FILE"
+    if [ ! -f "$ARGS_FILE" ]; then
+        echo "# Add custom ComfyUI args here (one per line)" > "$ARGS_FILE"
+    fi
 }
 
 # ─── ComfyUI ─────────────────────────────────────────────────────────────────
