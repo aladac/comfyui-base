@@ -41,6 +41,7 @@ setup_ssh() {
     grep -q '^PermitUserEnvironment yes' /etc/ssh/sshd_config || \
         echo "PermitUserEnvironment yes" >> /etc/ssh/sshd_config
 
+    mkdir -p /run/sshd
     /usr/sbin/sshd
 }
 
