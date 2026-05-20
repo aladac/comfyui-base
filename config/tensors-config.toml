@@ -1,0 +1,19 @@
+# /root/.config/tensors/config.toml — baked template, seeded on first boot.
+#
+# Civitai API key + HF token are loaded from env (infisical → /etc/rp_environment),
+# NOT hardcoded here.
+
+[comfyui]
+url = "http://127.0.0.1:8188"
+
+[paths]
+# tensors maps these config keys to CivitAI model types and uses them as the
+# default download/scan locations. Pointed at the ComfyUI dirs on /workspace
+# so models downloaded via `tsr dl`/`tsr db scan` are picked up by ComfyUI.
+checkpoints      = "/workspace/models/checkpoints"
+loras            = "/workspace/models/loras"
+embeddings       = "/workspace/models/embeddings"
+vae              = "/workspace/models/vae"
+controlnet       = "/workspace/models/controlnet"
+upscalers        = "/workspace/models/upscale_models"
+diffusion_models = "/workspace/models/diffusion_models"

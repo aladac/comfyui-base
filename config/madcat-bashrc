@@ -1,0 +1,52 @@
+# /workspace/madcat/.bashrc — madcat agent home (RunPod pod)
+# Mirrors ~/.bashrc doctrine from AGENTS.md, workspace-rooted for persistence.
+
+# Non-interactive shell early return (keep ABOVE all env-loading)
+case $- in
+    *i*) ;;
+    *) return;;
+esac
+
+# ---------------------------------------------------------------------------
+# Homebrew (workspace-persistent install at /workspace/linuxbrew)
+# ---------------------------------------------------------------------------
+if [ -d "/workspace/linuxbrew" ]; then
+    eval "$(/workspace/linuxbrew/bin/brew shellenv)"
+fi
+
+# ---------------------------------------------------------------------------
+# PATH
+# ---------------------------------------------------------------------------
+export PATH="/workspace/madcat/.local/bin:$PATH"
+
+# ---------------------------------------------------------------------------
+# Infisical secrets -> env (canonical block from AGENTS.md)
+# ---------------------------------------------------------------------------
+if command -v infisical >/dev/null 2>&1 && [ -f "$HOME/.infisical.json" ]; then
+    set -a
+    eval "$(cd "$HOME" && infisical export \
+        --projectId=db3d3ea8-ef4d-4241-8a22-1f858750040a \
+        --env=dev \
+        --format=dotenv 2>/dev/null)" || true
+    set +a
+fi
+
+# ---------------------------------------------------------------------------
+# gh identity: bot by default, gh-pilot for aladac escalation
+# ---------------------------------------------------------------------------
+gh() {
+    GITHUB_TOKEN= command gh "$@"
+}
+
+gh-pilot() {
+    command gh "$@"
+}
+
+# ---------------------------------------------------------------------------
+# Convenience
+# ---------------------------------------------------------------------------
+export EDITOR=vim
+export COMFYUI=/workspace/madapps/ComfyUI
+
+alias comfy='cd $COMFYUI'
+alias uvr='uv run'
