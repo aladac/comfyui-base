@@ -44,7 +44,11 @@ RUN git clone --depth=1 https://github.com/comfyanonymous/ComfyUI.git /opt/comfy
     git clone --depth=1 https://github.com/crystian/ComfyUI-Crystools.git \
         /opt/comfyui-src/custom_nodes/ComfyUI-Crystools && \
     git clone --depth=1 https://github.com/kijai/ComfyUI-KJNodes.git \
-        /opt/comfyui-src/custom_nodes/ComfyUI-KJNodes
+        /opt/comfyui-src/custom_nodes/ComfyUI-KJNodes && \
+    git clone --depth=1 https://github.com/cubiq/ComfyUI_IPAdapter_plus.git \
+        /opt/comfyui-src/custom_nodes/ComfyUI_IPAdapter_plus && \
+    git clone --depth=1 https://github.com/Fannovel16/comfyui_controlnet_aux.git \
+        /opt/comfyui-src/custom_nodes/comfyui_controlnet_aux
 
 # Set up Python venv for ComfyUI
 WORKDIR /opt/comfyui-src
@@ -59,7 +63,9 @@ RUN uv pip install --python .venv --no-cache --pre torch torchvision torchaudio 
     uv pip install --python .venv --no-cache -r requirements.txt && \
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-Manager/requirements.txt || true && \
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-Crystools/requirements.txt || true && \
-    uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-KJNodes/requirements.txt || true
+    uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-KJNodes/requirements.txt || true && \
+    uv pip install --python .venv --no-cache -r custom_nodes/comfyui_controlnet_aux/requirements.txt || true && \
+    uv pip install --python .venv --no-cache insightface onnxruntime-gpu
 
 # ── tensors: clone + install system-wide so `tsr` is on global PATH ─────────
 RUN git clone --depth=1 https://github.com/saiden-dev/tensors.git /opt/tensors-src && \
