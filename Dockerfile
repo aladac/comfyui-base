@@ -65,7 +65,12 @@ RUN uv pip install --python .venv --no-cache --pre torch torchvision torchaudio 
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-Crystools/requirements.txt || true && \
     uv pip install --python .venv --no-cache -r custom_nodes/ComfyUI-KJNodes/requirements.txt || true && \
     uv pip install --python .venv --no-cache -r custom_nodes/comfyui_controlnet_aux/requirements.txt || true && \
-    uv pip install --python .venv --no-cache insightface onnxruntime-gpu
+    uv pip install --python .venv --no-cache insightface && \
+    if [ "$(uname -m)" = "aarch64" ]; then \
+        uv pip install --python .venv --no-cache onnxruntime; \
+    else \
+        uv pip install --python .venv --no-cache onnxruntime-gpu; \
+    fi
 
 # ── tensors: clone + install system-wide so `tsr` is on global PATH ─────────
 RUN git clone --depth=1 https://github.com/saiden-dev/tensors.git /opt/tensors-src && \
