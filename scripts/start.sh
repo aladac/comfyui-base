@@ -170,6 +170,49 @@ setup_workspace() {
     fi
 }
 
+# ─── Download required support models (VAEs, CLIPs) ─────────────────────────
+# These are needed by tensors-api workflow templates. Files persist on the
+# /workspace volume so they only download once.
+download_support_models() {
+    local hf="https://huggingface.co"
+
+    # Helper: download if not already present (uses HF_TOKEN for auth)
+    dl() {
+        local dest="$1" url="$2"
+        if [ -f "$dest" ] && [ -s "$dest" ]; then
+            echo "[models] already exists: $(basename "$dest")"
+            return 0
+        fi
+        mkdir -p "$(dirname "$dest")"
+        echo "[models] downloading $(basename "$dest")..."
+        local auth_header=""
+        [ -n "$HF_TOKEN" ] && auth_header="-H Authorization: Bearer $HF_TOKEN"
+        curl -sL $auth_header -o "$dest.tmp" "$url" && [ -s "$dest.tmp" ] && mv "$dest.tmp" "$dest" \
+            || { echo "[models] FAILED: $(basename "$dest")"; rm -f "$dest.tmp"; return 1; }
+        echo "[models] done: $(basename "$dest") ($(du -h "$dest" | cut -f1))"
+    }
+
+    # VAEs (required for all generation workflows)
+    dl /workspace/models/vae/sdxl_vae.safetensors \
+        "$hf/stabilityai/sdxl-vae/resolve/main/sdxl_vae.safetensors"
+
+    dl /workspace/models/vae/vae-ft-mse-840000-ema-pruned.safetensors \
+        "$hf/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors"
+
+    dl /workspace/models/vae/ae.safetensors \
+        "$hf/black-forest-labs/FLUX.1-schnell/resolve/main/ae.safetensors"
+
+    # CLIPs (needed for UNet-only Flux checkpoints)
+    dl /workspace/models/clip/clip_l.safetensors \
+        "$hf/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors"
+
+    dl /workspace/models/clip/t5xxl_fp16.safetensors \
+        "$hf/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp16.safetensors"
+
+    # Note: flux2-vae and qwen_3_8b_fp8mixed omitted — Flux 2 Klein is very new
+    # and rarely used. Download on demand via tsr dl when needed.
+}
+
 # ─── ComfyUI ─────────────────────────────────────────────────────────────────
 start_comfyui() {
     # shellcheck disable=SC1091
@@ -190,6 +233,7 @@ setup_ssh
 load_infisical_env
 export_env_vars
 setup_workspace
+download_support_models
 
 if [ -f /workspace/start-madcat.sh ]; then
     echo "[start] running workspace hook..."
